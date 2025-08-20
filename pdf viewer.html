@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stored PDFs</title>
+<style>
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: linear-gradient(135deg, #0d0d0d, #1a1a2e);
+  color: #f5f5f5;
+  padding: 20px;
+  min-height: 100vh;
+  overflow-x: hidden;
+  animation: fadeIn 1.2s ease-in-out;
+  position: relative;
+  perspective: 1000px;
+}
+
+/* 3D Background Effect */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at 20% 30%, #1a1a2e, transparent),
+              radial-gradient(circle at 80% 70%, #007BFF33, transparent),
+              radial-gradient(circle at 50% 100%, #4dabf722, transparent);
+  z-index: -2;
+  animation: bgFloat 12s ease-in-out infinite alternate;
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image: url('https://www.transparenttextures.com/patterns/cubes.png');
+  opacity: 0.15;
+  z-index: -1;
+  transform: perspective(1000px) rotateX(10deg);
+  animation: cubeShift 25s linear infinite;
+}
+@keyframes bgFloat {
+  0%   { transform: translate3d(-15px, -15px, 0); }
+  50%  { transform: translate3d(15px, 15px, 0); }
+  100% { transform: translate3d(-15px, -15px, 0); }
+}
+@keyframes cubeShift {
+  0%   { background-position: 0 0; }
+  100% { background-position: 200px 200px; }
+}
+
+/* Animations */
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px);} to { opacity:1; transform: translateY(0);} }
+@keyframes slideDown { from { transform: translateY(-20px); opacity:0;} to { transform: translateY(0); opacity:1;} }
+@keyframes cardFadeIn { to { opacity:1; transform: translateY(0);} }
+
+h1 { text-align:center; color:#4dabf7; margin-bottom:20px; font-size:2rem; letter-spacing:1px; animation: slideDown 0.8s ease; }
+
+/* Controls */
+.controls {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* Search Bar Redesign */
+#searchInput {
+  flex: 1;
+  min-width: 200px;
+  padding: 12px 20px;
+  border-radius: 25px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  box-shadow: 0 4px 15px rgba(0, 123, 255, 0.2);
+  backdrop-filter: blur(8px);
+  transition: all 0.4s ease;
+}
+#searchInput::placeholder {
+  color: rgba(255, 255, 255, 0.6);
+  font-style: italic;
+}
+#searchInput:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+#searchInput:focus {
+  outline: none;
+  border: 1px solid #4dabf7;
+  box-shadow: 0 0 15px #4dabf7;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* Dropdowns */
+select {
+  padding: 10px 15px;
+  border-radius: 25px;
+  border: 1px solid #333;
+  font-size: 15px;
+  background: rgba(255,255,255,0.1);
+  color: #fff;
+  transition: all 0.3s ease, box-shadow 0.3s ease;
+}
+select:hover { background: rgba(255,255,255,0.2); }
+select:focus { outline:none; box-shadow:0 0 10px #4dabf7; }
+
+/* Tabs */
+.tabs { display:flex; justify-content:center; gap:20px; margin-bottom:30px; flex-wrap:wrap; animation: fadeIn 1s ease-in-out; }
+.tab {
+  padding: 10px 20px;
+  border-radius: 25px;
+  cursor: pointer;
+  font-weight: bold;
+  background: rgba(255,255,255,0.1);
+  color: #ddd;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+.tab::after { content:""; position:absolute; bottom:0; left:-100%; width:100%; height:3px; background:#4dabf7; transition:left 0.3s ease; }
+.tab:hover::after { left:0; }
+.tab.active { background:#007BFF; color:white; transform: scale(1.05); }
+
+/* Grid Cards */
+.grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(230px,1fr)); gap:20px; animation: fadeIn 1.2s ease-in-out; }
+.card {
+  background: rgba(255,255,255,0);
+  border: 1px solid rgba(255,255,255,0.2);
+  padding: 18px;
+  border-radius: 15px;
+  text-align:center;
+  transition: transform 0.4s ease, box-shadow 0.4s ease;
+  backdrop-filter: blur(8px);
+  position: relative;
+  opacity:0;
+  transform: translateY(20px);
+  animation: cardFadeIn 0.8s ease forwards;
+}
+.card:hover { transform: translateY(-8px) scale(1.05); box-shadow: 0 10px 25px rgba(0,0,0,0.6); }
+.card a { text-decoration:none; color:#4dabf7; font-weight:bold; font-size:1.1rem; transition: color 0.3s; }
+.card a:hover { color:#fff; }
+.timestamp { font-size:13px; margin-top:8px; color:#bbb; animation: fadeIn 1s ease; }
+
+/* Buttons */
+.download-btn { position:absolute; bottom:12px; right:12px; width:40px; height:40px; border:none; border-radius:50%; background:#28a745; color:white; cursor:pointer; font-size:18px; display:flex; align-items:center; justify-content:center; transition: background 0.3s, transform 0.2s; text-decoration:none; }
+.download-btn:hover { background:#218838; transform:scale(1.1); }
+
+.logout-btn { position: fixed; bottom:20px; left:20px; width:55px; height:55px; border-radius:50%; border:none; background:#dc3545; color:white; font-size:20px; cursor:pointer; box-shadow:0 5px 15px rgba(0,0,0,0.4); transition: background 0.3s, transform 0.2s; animation: fadeIn 1.5s ease; }
+.logout-btn:hover { background:#b52a37; transform:scale(1.1); }
+
+/* AI Assistant Widget */
+#aiBot {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  width: 280px;
+  max-height: 380px;
+  background: rgba(0,123,255,0.95);
+  border-radius: 15px;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.4);
+  overflow: hidden;
+  font-family: Arial,sans-serif;
+  display:flex;
+  flex-direction:column;
+  transform: translateY(-450px);
+  transition: 0.3s;
+  z-index: 1000;
+}
+#aiHeader { background:#007BFF; color:white; padding:10px; cursor:pointer; font-weight:bold; text-align:center; }
+#aiContent { flex:1; padding:10px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; }
+#aiContent div { padding:6px 10px; border-radius:10px; max-width:80%; }
+.userMsg { align-self:flex-end; background:rgba(255,255,255,0.8); color:#000; }
+.botMsg { align-self:flex-start; background:rgba(255,255,255,0.2); color:#fff; }
+#aiInputContainer { display:flex; padding:10px; background:rgba(255,255,255,0.1); }
+#aiInput { flex:1; padding:8px; border-radius:5px; border:none; outline:none; }
+#aiSend { margin-left:5px; background:#fff; color:#007BFF; border:none; border-radius:5px; cursor:pointer; }
+</style>
+</head>
+<body>
+
+<h1>STORED PDFs</h1>
+
+<div class="controls">
+  <input type="text" id="searchInput" placeholder="Search PDFs...">
+  <select id="deptSelect">
+    <option value="CSE">CSE</option>
+    <option value="AIDS">AIDS</option>
+    <option value="BME">BME</option>
+    <option value="AGRI">AGRI</option>
+    <option value="ECE">ECE</option>
+  </select>
+  <select id="semSelect">
+    <option value="1">Semester 1</option>
+    <option value="2">Semester 2</option>
+    <option value="3">Semester 3</option>
+    <option value="4">Semester 4</option>
+    <option value="5">Semester 5</option>
+    <option value="6">Semester 6</option>
+    <option value="7">Semester 7</option>
+    <option value="8">Semester 8</option>
+  </select>
+</div>
+
+<div class="tabs">
+  <div class="tab active" data-section="notes">📝 Notes</div>
+  <div class="tab" data-section="labmanuals">🧪 Lab Manuals</div>
+  <div class="tab" data-section="syllabus">📖 Syllabus</div>
+  <div class="tab" data-section="questionpapers">📄 Question Papers</div>
+</div>
+
+<div class="grid" id="pdfGrid"></div>
+
+<button class="logout-btn" id="logoutBtn">⎋</button>
+
+<!-- AI Assistant -->
+<div id="aiBot">
+  <div id="aiHeader">🤖 AI Assistant</div>
+  <div id="aiContent"></div>
+  <div id="aiInputContainer">
+    <input id="aiInput" type="text" placeholder="Ask me something...">
+    <button id="aiSend">Send</button>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-app.js";
+import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAMscJ1IdOtHZpk3APLk28_uFt9TqN0xvI",
+  authDomain: "website-45699.firebaseapp.com",
+  databaseURL: "https://website-45699-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "website-45699",
+  storageBucket: "website-45699.firebasestorage.app",
+  messagingSenderId: "678202615862",
+  appId: "1:678202615862:web:0b2ce53476dc89407a5097"
+};
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+const deptSelect = document.getElementById("deptSelect");
+const semSelect = document.getElementById("semSelect");
+const pdfGrid = document.getElementById("pdfGrid");
+const tabs = document.querySelectorAll(".tab");
+const logoutBtn = document.getElementById("logoutBtn");
+const searchInput = document.getElementById("searchInput");
+
+let currentSection = "notes";
+let allPDFs = [];
+
+function loadPDFs() {
+  const dept = deptSelect.value;
+  const sem = semSelect.value;
+  const section = currentSection;
+  const pdfRef = ref(db, `departments/${dept}/semester${sem}/${section}`);
+  onValue(pdfRef, snapshot => {
+    pdfGrid.innerHTML = "";
+    allPDFs = [];
+    if (!snapshot.exists()) {
+      pdfGrid.innerHTML = `<p>No ${section} found for ${dept} Semester ${sem}</p>`;
+      return;
+    }
+    snapshot.forEach(child => {
+      const data = child.val();
+      allPDFs.push(data);
+    });
+    displayPDFs(allPDFs);
+  });
+}
+
+function displayPDFs(pdfs) {
+  pdfGrid.innerHTML = "";
+  pdfs.forEach(data => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <a href="${data.url}" target="_blank">${data.name}</a>
+      <div class="timestamp">📅 ${new Date(data.createdAt).toLocaleString()}</div>
+      <a href="${data.url}" download class="download-btn">⬇</a>
+    `;
+    pdfGrid.appendChild(card);
+  });
+}
+
+searchInput.addEventListener("input", () => {
+  const query = searchInput.value.toLowerCase();
+  const filtered = allPDFs.filter(pdf => pdf.name.toLowerCase().includes(query));
+  displayPDFs(filtered);
+});
+
+tabs.forEach(tab => {
+  tab.addEventListener("click", () => {
+    tabs.forEach(t => t.classList.remove("active"));
+    tab.classList.add("active");
+    currentSection = tab.dataset.section;
+    loadPDFs();
+  });
+});
+
+logoutBtn.addEventListener("click", () => { window.location.href = "index.html"; });
+deptSelect.addEventListener("change", loadPDFs);
+semSelect.addEventListener("change", loadPDFs);
+loadPDFs();
+
+// AI Assistant
+const aiBot = document.getElementById('aiBot');
+const aiHeader = document.getElementById('aiHeader');
+const aiContent = document.getElementById('aiContent');
+const aiInput = document.getElementById('aiInput');
+const aiSend = document.getElementById('aiSend');
+let botOpen = false;
+
+aiHeader.addEventListener('click', () => {
+  botOpen = !botOpen;
+  aiBot.style.transform = botOpen ? 'translateY(0)' : 'translateY(-450px)';
+});
+
+function getBotAnswer(input) {
+  input = input.toLowerCase();
+  if (input.includes("hello") || input.includes("hi")) return "Hello! How can I help you?";
+  if (input.includes("pdf")) return "You can search, view, and download PDFs using the controls above.";
+  if (input.includes("add")) return "At the moment, PDF adding is handled by the admin.";
+  if (input.includes("help")) return "Ask me about searching, categories, or general info about this dashboard!";
+  if (input.includes("logout")) return "Click the red button at the bottom-left to log out.";
+  if (input.includes("semester")) return "Use the semester dropdown to see resources for a specific term.";
+  if (input.includes("department") || input.includes("dept")) return "Select your department from the dropdown to filter PDFs.";
+  if (input.includes("thanks") || input.includes("thank you")) return "You're welcome! If you need more support, just ask.";
+  return "I'm here to assist you! Try asking about PDFs, departments, or how to search.";
+}
+
+aiSend.addEventListener('click', () => {
+  const userText = aiInput.value.trim();
+  if (!userText) return;
+  const userMsg = document.createElement('div');
+  userMsg.className = 'userMsg';
+  userMsg.textContent = userText;
+  aiContent.appendChild(userMsg);
+  aiInput.value = '';
+  aiContent.scrollTop = aiContent.scrollHeight;
+
+  setTimeout(() => {
+    const botMsg = document.createElement('div');
+    botMsg.className = 'botMsg';
+    botMsg.textContent = getBotAnswer(userText);
+    aiContent.appendChild(botMsg);
+    aiContent.scrollTop = aiContent.scrollHeight;
+  }, 600);
+});
+
+aiInput.addEventListener('keypress', (e) => { if(e.key==='Enter') aiSend.click(); });
+</script>
+</body>
+</html>

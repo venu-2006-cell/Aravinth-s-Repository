@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Add PDF Links</title>
+<style>
+/* Animated Background */
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 40px 20px;
+  background: linear-gradient(270deg, #a1c4fd, #c2e9fb, #fbc2eb, #a6c1ee);
+  background-size: 800% 800%;
+  animation: gradientBG 20s ease infinite;
+  color: #000;
+}
+
+@keyframes gradientBG {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Glass Container */
+.container {
+  background: rgba(255,255,255,0.2);
+  backdrop-filter: blur(20px);
+  border-radius: 25px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+  padding: 30px;
+  max-width: 500px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Headings */
+h2 {
+  text-align: center;
+  color: #007BFF;
+  margin-bottom: 10px;
+  font-size: 1.8rem;
+}
+
+/* Form */
+form { 
+  display: flex; 
+  flex-direction: column; 
+  gap: 15px; 
+}
+
+input, select {
+  padding: 12px 15px;
+  border-radius: 15px;
+  border: 1px solid rgba(255,255,255,0.4);
+  font-size: 14px;
+  background: rgba(255,255,255,0.3);
+  color: #000;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(5px);
+}
+
+input::placeholder {
+  color: rgba(0,0,0,0.6);
+}
+
+input:focus, select:focus {
+  outline: none;
+  border-color: #007BFF;
+  box-shadow: 0 0 12px #007BFF;
+}
+
+/* Save Button */
+button[type="submit"] {
+  padding: 12px;
+  border-radius: 15px;
+  border: none;
+  background: linear-gradient(135deg,#4dabf7,#007BFF);
+  color: #fff;
+  font-weight: bold;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+button[type="submit"]:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 15px #4dabf7;
+}
+
+/* PDF Cards Layout */
+#pdfList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+  gap: 15px;
+  margin-top: 20px;
+}
+
+/* Glass PDF Card */
+.pdf-card {
+  background: rgba(255,255,255,0.15);
+  border-radius: 20px;
+  padding: 15px;
+  backdrop-filter: blur(15px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.pdf-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 28px rgba(0,0,0,0.25);
+}
+
+.pdf-card a {
+  color: #007BFF;
+  font-weight: bold;
+  text-decoration: none;
+}
+.pdf-card a:hover { text-decoration: underline; }
+
+/* Card Buttons */
+.card-btns {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.delete-btn, .rename-btn {
+  border: none;
+  border-radius: 12px;
+  padding: 6px 12px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.delete-btn {
+  background: rgba(220,53,69,0.8);
+  color: #fff;
+}
+.delete-btn:hover { background: rgba(220,53,69,1); }
+
+.rename-btn {
+  background: rgba(255,193,7,0.8);
+  color: #000;
+}
+.rename-btn:hover { background: rgba(255,193,7,1); }
+
+/* Message */
+#message {
+  text-align: center;
+  font-weight: bold;
+}
+.success { color: #28a745; }
+.error { color: #dc3545; }
+
+/* Back Button */
+.back-btn {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  width: 55px;
+  height: 55px;
+  border-radius: 50%;
+  border: none;
+  background: #6c757d;
+  color: white;
+  font-size: 22px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.back-btn:hover { background: #5a6268; }
+
+/* AI Bot */
+#aiBot {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 300px;
+  max-height: 400px;
+  background: rgba(0,123,255,0.95);
+  border-radius: 15px;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.4);
+  overflow: hidden;
+  font-family: Arial,sans-serif;
+  display: flex;
+  flex-direction: column;
+  transform: translateY(400px);
+  transition: 0.3s;
+}
+#aiHeader { background:#007BFF; color:white; padding:10px; cursor:pointer; font-weight:bold; text-align:center; }
+#aiContent { flex:1; padding:10px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; }
+#aiContent div { padding:6px 10px; border-radius:10px; max-width:80%; }
+.userMsg { align-self:flex-end; background:rgba(255,255,255,0.8); color:#000; }
+.botMsg { align-self:flex-start; background:rgba(255,255,255,0.2); color:#fff; }
+#aiInputContainer { display:flex; padding:10px; background:rgba(255,255,255,0.1); }
+#aiInput { flex:1; padding:8px; border-radius:5px; border:none; outline:none; }
+#aiSend { margin-left:5px; background:#fff; color:#007BFF; border:none; border-radius:5px; cursor:pointer; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h2>➕ Add PDF Link</h2>
+  <form id="pdfForm">
+    <select id="dept" required>
+      <option value="">Select Department</option>
+      <option value="CSE">CSE</option>
+      <option value="AIDS">AIDS</option>
+      <option value="BME">BME</option>
+      <option value="AGRI">AGRI</option>
+      <option value="ECE">ECE</option>
+    </select>
+
+    <select id="semester" required>
+      <option value="">Select Semester</option>
+      <option value="1">Semester 1</option>
+      <option value="2">Semester 2</option>
+      <option value="3">Semester 3</option>
+      <option value="4">Semester 4</option>
+      <option value="5">Semester 5</option>
+      <option value="6">Semester 6</option>
+      <option value="7">Semester 7</option>
+      <option value="8">Semester 8</option>
+    </select>
+
+    <select id="section" required>
+      <option value="">Select Section</option>
+      <option value="notes">Notes</option>
+      <option value="labmanuals">Lab Manuals</option>
+      <option value="syllabus">Syllabus</option>
+      <option value="questionpapers">Question Papers</option>
+    </select>
+
+    <input type="text" id="pdfName" placeholder="Enter PDF Name" required>
+    <input type="url" id="pdfUrl" placeholder="Enter PDF URL" required>
+    <input type="text" id="pdfName" placeholder="Enter PDF Name" required>
+    <input type="url" id="pdfUrl" placeholder="Enter PDF URL" required>
+    
+    <button type="submit">💾 Save PDF</button>
+  </form>
+
+  <div id="pdfList"></div>
+  <p id="message"></p>
+</div>
+
+<button class="back-btn" onclick="window.location.href='pdf viewer.html'">⬅</button>
+
+<div id="aiBot">
+  <div id="aiHeader">🤖 AI Assistant</div>
+  <div id="aiContent"></div>
+  <div id="aiInputContainer">
+    <input id="aiInput" type="text" placeholder="Ask me something...">
+    <button id="aiSend">Send</button>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-app.js";
+import { getDatabase, ref, push, set, onValue, remove, update } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAMscJ1IdOtHZpk3APLk28_uFt9TqN0xvI",
+  authDomain: "website-45699.firebaseapp.com",
+  databaseURL: "https://website-45699-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "website-45699",
+  storageBucket: "website-45699.firebasestorage.app",
+  messagingSenderId: "678202615862",
+  appId: "1:678202615862:web:0b2ce53476dc89407a5097"
+};
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+const form = document.getElementById("pdfForm");
+const message = document.getElementById("message");
+const pdfList = document.getElementById("pdfList");
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const dept = document.getElementById("dept").value;
+  const semester = document.getElementById("semester").value;
+  const section = document.getElementById("section").value; 
+  const name = document.getElementById("pdfName").value.trim();
+  const url = document.getElementById("pdfUrl").value.trim();
+
+  if (!dept || !semester || !section || !name || !url) {
+    message.textContent = "⚠ Please fill in all fields!";
+    message.className = "error";
+    return;
+  }
+
+  try {
+    const newRef = push(ref(db, `departments/${dept}/semester${semester}/${section}`));
+    await set(newRef, { name, url, createdAt: new Date().toISOString() });
+    message.textContent = "✅ PDF added successfully!";
+    message.className = "success";
+    form.reset();
+    loadPDFs(dept, semester, section);
+  } catch (err) {
+    console.error(err);
+    message.textContent = "❌ Failed to add PDF.";
+    message.className = "error";
+  }
+});
+
+function loadPDFs(dept, semester, section) {
+  const pdfRef = ref(db, `departments/${dept}/semester${semester}/${section}`);
+  onValue(pdfRef, snapshot => {
+    pdfList.innerHTML = "";
+    if (!snapshot.exists()) return;
+    snapshot.forEach(child => {
+      const data = child.val();
+      const card = document.createElement("div");
+      card.className = "pdf-card";
+      card.innerHTML = `
+        <a href="${data.url}" target="_blank">${data.name}</a>
+        <div class="card-btns">
+          <button class="rename-btn">✏️ Rename</button>
+          <button class="delete-btn">🗑</button>
+        </div>
+      `;
+      const deleteBtn = card.querySelector(".delete-btn");
+      const renameBtn = card.querySelector(".rename-btn");
+
+      deleteBtn.addEventListener("click", () => {
+        remove(ref(db, `departments/${dept}/semester${semester}/${section}/${child.key}`))
+          .then(() => loadPDFs(dept, semester, section))
+          .catch(err => console.error(err));
+      });
+
+      renameBtn.addEventListener("click", async () => {
+        const newName = prompt("Enter new name for the PDF:", data.name);
+        if(newName && newName.trim() !== "") {
+          await update(ref(db, `departments/${dept}/semester${semester}/${section}/${child.key}`), { name: newName.trim() });
+          loadPDFs(dept, semester, section);
+        }
+      });
+
+      pdfList.appendChild(card);
+    });
+  });
+}
+
+["dept","semester","section"].forEach(id => {
+  document.getElementById(id).addEventListener("change", () => {
+    const dept = document.getElementById("dept").value;
+    const sem = document.getElementById("semester").value;
+    const section = document.getElementById("section").value;
+    if(dept && sem && section) loadPDFs(dept, sem, section);
+  });
+});
+
+// AI Bot
+const aiBot = document.getElementById('aiBot');
+const aiHeader = document.getElementById('aiHeader');
+const aiContent = document.getElementById('aiContent');
+const aiInput = document.getElementById('aiInput');
+const aiSend = document.getElementById('aiSend');
+let botOpen = false;
+
+aiHeader.addEventListener('click', () => {
+  botOpen = !botOpen;
+  aiBot.style.transform = botOpen ? 'translateY(0)' : 'translateY(400px)';
+});
+
+aiSend.addEventListener('click', () => {
+  const userText = aiInput.value.trim();
+  if (!userText) return;
+  const userMsg = document.createElement('div');
+  userMsg.className = 'userMsg';
+  userMsg.textContent = userText;
+  aiContent.appendChild(userMsg);
+  aiInput.value = '';
+  aiContent.scrollTop = aiContent.scrollHeight;
+
+  setTimeout(() => {
+    const botMsg = document.createElement('div');
+    botMsg.className = 'botMsg';
+    botMsg.textContent = "Hello! I can help you with adding, viewing, renaming, or deleting PDFs.";
+    aiContent.appendChild(botMsg);
+    aiContent.scrollTop = aiContent.scrollHeight;
+  }, 600);
+});
+
+aiInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') aiSend.click(); });
+</script>
+</body>
+</html>

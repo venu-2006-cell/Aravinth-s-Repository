@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register - Staff/Student</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Roboto',Arial,sans-serif; }
+body {
+  min-height:100vh; display:flex; justify-content:center; align-items:center;
+  background:#121212; position:relative; overflow:hidden;
+}
+.circle { position:absolute; border-radius:50%; border:8px solid transparent; opacity:0.2; animation:spin 20s linear infinite; }
+.c1{ width:350px;height:350px;top:-120px;left:-120px;border-color:#ff007f; animation-duration:15s;}
+.c2{ width:500px;height:500px;bottom:-200px;right:-200px;border-color:#00ffff; animation-duration:25s;}
+.c3{ width:250px;height:250px;bottom:60px;left:60px;border-color:#ffae00; animation-duration:30s;}
+@keyframes spin{0%{transform:rotate(0deg);}100%{transform:rotate(360deg);}}
+
+/* Form container */
+.form-box {
+  position:relative; z-index:1; width:450px; max-width:90%; background: rgba(255,255,255,0.05); backdrop-filter: blur(15px); border-radius:25px; padding:50px 30px; box-shadow:0 15px 40px rgba(0,0,0,0.6);
+}
+h1 { text-align:center; font-size:36px; margin-bottom:20px; background:linear-gradient(45deg,#ff6a00,#ee0979); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+.input-group { position:relative; margin-bottom:20px; }
+input, select{
+  width:100%; padding:16px 15px; border-radius:12px; border:none;
+  background: rgba(255,255,255,0.1); font-size:16px; color:#fff;
+}
+label{
+  position:absolute; left:15px; top:16px; font-size:15px; color:#aaa;
+  pointer-events:none; transition:0.3s ease all;
+}
+input:focus, select:focus{
+  outline:none; background:rgba(255,255,255,0.2); box-shadow:0 0 12px rgba(238,9,121,0.4); transform:scale(1.02);
+}
+input:focus + label, input:not(:placeholder-shown)+label,
+select:focus + label, select:not([value=""]) + label{
+  top:-10px; font-size:13px; color:#ff6a00;
+}
+button{
+  width:100%; padding:16px; border-radius:15px; border:none;
+  background:linear-gradient(45deg,#ee0979,#ff6a00);
+  color:#fff; font-size:18px; font-weight:600; cursor:pointer;
+  transition:transform 0.3s, box-shadow 0.3s;
+}
+button:hover{ transform:scale(1.05); box-shadow:0 8px 25px rgba(238,9,121,0.5); }
+.footer{ text-align:center; margin-top:25px; font-size:14px; color:#ccc; }
+.footer a{ color:#ff6a00; text-decoration:none; font-weight:500; }
+.footer a:hover{ text-decoration:underline; }
+#formMsg{ text-align:center; margin-top:15px; font-weight:bold; font-size:15px; transition:opacity 0.5s; color:#fff; }
+
+/* Staff-only container */
+#staffExtra {
+  display:none; margin-top:20px; padding:15px; border-radius:12px;
+  background: rgba(255,255,255,0.1); backdrop-filter: blur(10px); color:#fff;
+}
+</style>
+</head>
+<body>
+
+<div class="circle c1"></div>
+<div class="circle c2"></div>
+<div class="circle c3"></div>
+
+<div class="form-box">
+  <h1>Register</h1>
+  <form id="registerForm">
+    <div class="input-group">
+      <select id="role" required>
+        <option value="" disabled selected>Select Role</option>
+        <option value="Student">Student</option>
+        <option value="Staff">Staff</option>
+      </select>
+      <label>Role</label>
+    </div>
+    <div class="input-group"><input type="text" id="username" placeholder=" " required><label>Username</label></div>
+    <div class="input-group"><input type="email" id="email" placeholder=" " required><label>Email</label></div>
+    <div class="input-group"><input type="text" id="mobile" placeholder=" " required><label>Mobile Number</label></div>
+    <div class="input-group"><input type="password" id="password" placeholder=" " required><label>Password</label></div>
+    <div class="input-group"><input type="password" id="confirm" placeholder=" " required><label>Confirm Password</label></div>
+    <div class="input-group">
+      <select id="department" required>
+        <option value="" disabled selected>Select Department</option>
+        <option value="CSE">CSE</option>
+        <option value="AI">AI</option>
+        <option value="BME">BME</option>
+        <option value="Agri">Agri</option>
+        <option value="ECE">ECE</option>
+      </select>
+      <label>Department</label>
+    </div>
+
+    <!-- Staff-only container -->
+    <div id="staffExtra">
+      <h3>For Staff Only</h3>
+      <div class="input-group"><input type="text" id="staffId" placeholder=" "><label>Staff ID</label></div>
+      <div class="input-group"><input type="text" id="staffmobilenumber" placeholder=" "><label>Staff Mobile Number</label></div>
+    </div>
+
+    <button type="submit">Register</button>
+  </form>
+  <div class="footer">Already have an account? <a href="index.html">Login</a></div>
+  <p id="formMsg"></p>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
+import { getDatabase, ref, set } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-database.js";
+
+// Firebase config
+const firebaseConfig = {
+  apiKey: "AIzaSyAMscJ1IdOtHZpk3APLk28_uFt9TqN0xvI",
+  authDomain: "website-45699.firebaseapp.com",
+  databaseURL: "https://website-45699-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "website-45699",
+  storageBucket: "website-45699.firebasestorage.app",
+  messagingSenderId: "678202615862",
+  appId: "1:678202615862:web:0b2ce53476dc89407a5097"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const database = getDatabase(app);
+
+const roleSelect = document.getElementById("role");
+const staffExtra = document.getElementById("staffExtra");
+roleSelect.addEventListener("change", ()=>{
+  if(roleSelect.value === "Staff"){
+    staffExtra.style.display = "block";
+  } else {
+    staffExtra.style.display = "none";
+  }
+});
+
+const form = document.getElementById("registerForm");
+const formMsg = document.getElementById("formMsg");
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const role = roleSelect.value;
+  const username = document.getElementById("username").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const mobile = document.getElementById("mobile").value.trim();
+  const password = document.getElementById("password").value;
+  const confirm = document.getElementById("confirm").value;
+  const department = document.getElementById("department").value;
+
+  if(password !== confirm){
+    formMsg.style.color="red";
+    formMsg.innerText="❌ Passwords do not match!";
+    return;
+  }
+
+  let staffId="", staffMobile="";
+  if(role === "Staff"){
+    staffId = document.getElementById("staffId").value.trim();
+    staffMobile = document.getElementById("staffmobilenumber").value.trim();
+
+    if(!/^[A-Za-z]{4}\d{4}$/.test(staffId)){
+      formMsg.style.color="red";
+      formMsg.innerText="❌ Staff ID must be 4 letters followed by 4 numbers!";
+      return;
+    }
+    if(staffMobile.length < 10){
+      formMsg.style.color="red";
+      formMsg.innerText="❌ Enter a valid Staff Mobile Number!";
+      return;
+    }
+  }
+
+  try{
+    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+    const uid = userCredential.user.uid;
+    const node = role === "Staff" ? "Staffs" : "Students";
+
+    const data = role === "Staff"
+      ? { username, email, mobile, department, staffId, staffMobile }
+      : { username, email, mobile, department };
+
+    await set(ref(database, node + "/" + uid), data);
+    formMsg.style.color="green";
+    formMsg.innerText="✅ Account created successfully! Redirecting...";
+    setTimeout(()=>{ window.location.href="index.html"; },1500);
+  } catch(error){
+    formMsg.style.color="red";
+    formMsg.innerText="❌ "+error.message;
+  }
+});
+</script>
+</body>
+</html>

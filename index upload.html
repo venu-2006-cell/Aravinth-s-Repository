@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Staff Login Page</title>
+<style>
+  :root {
+    --primary: #42a5f5;
+    --secondary: #ff6ec7;
+    --error: #ef4444;
+    --success: #22c55e;
+    --text: #fff;
+    --card-bg: rgba(255,255,255,0.1);
+    --border-color: rgba(255,255,255,0.2);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; font-family:"Segoe UI", sans-serif; }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: radial-gradient(circle at top left, #1e3c72, #2a5298);
+    animation: glow 10s infinite alternate ease-in-out;
+    transition: opacity 0.8s ease, transform 0.8s ease;
+    padding: 20px;
+    overflow: hidden;
+  }
+
+  body.fade-out { opacity: 0; transform: scale(0.98); }
+
+  @keyframes glow {
+    0% { background: radial-gradient(circle at top left, #1e3c72, #2a5298); }
+    50% { background: radial-gradient(circle at bottom right, #302b63, #24243e); }
+    100% { background: radial-gradient(circle at top right, #141E30, #243B55); }
+  }
+
+  .particles span {
+    position: absolute;
+    width: 4px; height: 4px;
+    background: white;
+    border-radius: 50%;
+    opacity: 0.6;
+    animation: floatUp 12s linear infinite;
+  }
+
+  @keyframes floatUp {
+    from { transform: translateY(100vh) scale(0.5); opacity:0.2; }
+    to { transform: translateY(-10vh) scale(1); opacity:0.8; }
+  }
+
+  .particles span:nth-child(1) { left:10%; animation-duration: 9s; width:3px; height:3px; }
+  .particles span:nth-child(2) { left:25%; animation-duration: 12s; }
+  .particles span:nth-child(3) { left:40%; animation-duration: 15s; width:5px; height:5px; }
+  .particles span:nth-child(4) { left:60%; animation-duration: 10s; }
+  .particles span:nth-child(5) { left:75%; animation-duration: 13s; width:3px; height:3px; }
+  .particles span:nth-child(6) { left:85%; animation-duration: 8s; }
+  .particles span:nth-child(7) { left:50%; animation-duration: 14s; width:6px; height:6px; }
+
+  .page-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 30px;
+    text-align: center;
+    text-shadow: 0 3px 6px rgba(0,0,0,0.4);
+    animation: fadeDown 1s ease;
+  }
+
+  @keyframes fadeDown {
+    from { transform: translateY(-40px); opacity:0; }
+    to { transform: translateY(0); opacity:1; }
+  }
+
+  .login-card {
+    width: 350px;
+    background: var(--card-bg);
+    padding: 35px;
+    border-radius: 20px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+    backdrop-filter: blur(15px);
+    border: 1px solid var(--border-color);
+    opacity:0;
+    animation: fadeIn 1s forwards;
+    z-index: 1;
+  }
+
+  @keyframes fadeIn { to { opacity:1; } }
+
+  .heading { font-size:1.6rem; font-weight:700; margin-bottom:20px; color: var(--text); text-align:center; }
+
+  .input-container { position:relative; margin-bottom:15px; }
+  .input { 
+    width:100%; padding:14px 40px 14px 16px; 
+    border-radius:10px; border:1px solid rgba(255,255,255,0.3); 
+    background: rgba(255,255,255,0.05); color: var(--text); 
+    outline:none; transition: all 0.3s; 
+  }
+  .input:focus { border-color: var(--primary); box-shadow:0 0 10px var(--primary); }
+
+  .eye-icon {
+    position:absolute; right:10px; top:50%; transform:translateY(-50%);
+    cursor:pointer; width:24px; height:24px; fill:#aaa;
+  }
+
+  .btn {
+    width:100%; padding:14px; border-radius:10px; border:none; font-size:1rem; font-weight:600;
+    color:#fff; background:linear-gradient(135deg,var(--secondary),var(--primary));
+    cursor:pointer; transition: transform 0.2s, box-shadow 0.3s;
+  }
+  .btn:hover { transform:translateY(-2px); box-shadow:0 6px 15px rgba(66,165,245,0.5); }
+
+  .footer { margin-top:15px; text-align:center; font-size:0.85rem; color:#aaa; }
+
+  .error { color: var(--error); margin-top:8px; font-size:0.85rem; }
+  .success { color: var(--success); margin-top:8px; font-size:0.9rem; }
+</style>
+</head>
+<body>
+
+<div class="particles">
+  <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+</div>
+
+<h2 class="page-title">Staff Login Only</h2>
+
+<main class="login-card">
+  <h1 class="heading">Login Required</h1>
+  <form id="loginForm">
+    <div class="input-container">
+      <input class="input" type="email" id="email" placeholder="Enter Staff Email" required>
+    </div>
+    <div class="input-container">
+      <input class="input" type="password" id="password" placeholder="Enter Password" required>
+      <svg class="eye-icon" id="togglePassword" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+        <path d="M12 5C7 5 2.73 8.11 1 12c1.73 3.89 6 7 11 7s9.27-3.11 11-7c-1.73-3.89-6-7-11-7zm0 12a5 5 0 110-10 5 5 0 010 10zm0-8a3 3 0 100 6 3 3 0 000-6z"/>
+      </svg>
+    </div>
+    <button class="btn" type="submit">Login</button>
+    <p class="error" id="loginError"></p>
+    <p class="success" id="loginSuccess"></p>
+  </form>
+  <div class="footer">
+    Only registered staff emails are allowed.
+  </div>
+</main>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
+  import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
+  import { getDatabase, ref, get, child } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAMscJ1IdOtHZpk3APLk28_uFt9TqN0xvI",
+    authDomain: "website-45699.firebaseapp.com",
+    databaseURL: "https://website-45699-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "website-45699",
+    storageBucket: "website-45699.firebasestorage.app",
+    messagingSenderId: "678202615862",
+    appId: "1:678202615862:web:0b2ce53476dc89407a5097"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getDatabase(app);
+
+  const loginForm = document.getElementById("loginForm");
+  const loginError = document.getElementById("loginError");
+  const loginSuccess = document.getElementById("loginSuccess");
+
+  loginForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    loginError.textContent = "";
+    loginSuccess.textContent = "";
+
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    try {
+      // Attempt Firebase auth login
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      const uid = userCredential.user.uid;
+
+      // Check if user exists in Staffs node
+      const dbRef = ref(db);
+      const snapshot = await get(child(dbRef, `Staffs/${uid}`));
+      if(snapshot.exists()){
+        loginSuccess.textContent = "Login Successful! Redirecting...";
+        document.body.classList.add("fade-out");
+        setTimeout(()=>{ window.location.href = "Link adder.html"; }, 800);
+      } else {
+        loginError.textContent = "⚠️ Access Denied! Only staff allowed.";
+      }
+    } catch(err){
+      loginError.textContent = "⚠️ "+err.message;
+    }
+  });
+
+  const togglePassword = document.getElementById('togglePassword');
+  const passwordField = document.getElementById('password');
+  togglePassword.addEventListener('click', () => {
+    const type = passwordField.getAttribute('type') === 'password' ? 'text' : 'password';
+    passwordField.setAttribute('type', type);
+    togglePassword.style.fill = type === 'password' ? '#aaa' : '#42a5f5';
+  });
+</script>
+</body>
+</html>
